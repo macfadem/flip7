@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>Flip7 Liquid Death Score</title>
+  <meta name="description" content="Flip7 Liquid Death Score" />
+  <meta name="theme-color" content="#0B0B0D" />
+  <meta property="og:title" content="Flip7 Liquid Death Score" />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Gabarito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #0B0B0D;
+      --paper-hi: #121215;
+      --surface: #16161A;
+      --surface-hi: #1F1F26;
+      --line: #2B2B34;
+      --line-hi: #3D3D4A;
+
+      --mat: #111114;
+      --mat-hi: #1C1C22;
+      --mat-deep: #08080A;
+
+      --ink: #F4F1EA;
+      --ink-dim: #9E9A90;
+      --ink-faint: #6D6A62;
+
+      --sun: #D9262E;
+      --sun-hi: #EE353E;
+      --sun-ink: #FFFFFF;
+      --sun-soft: rgba(217, 38, 46, 0.16);
+      --sun-line: rgba(217, 38, 46, 0.55);
+
+      --card: #F4F1EA;
+      --card-ink: #111114;
+      --card-muted: #5A5750;
+
+      --gold: #E8BC4A;
+      --gold-soft: rgba(232, 188, 74, 0.16);
+      --silver: #C8CDD5;
+      --bust: #FF5D66;
+
+      --font-d: 'Bungee', Impact, sans-serif;
+      --font-b: 'Gabarito', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-b);
+      min-height: 100%;
+      line-height: 1.35;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse at 50% -10%, rgba(217, 38, 46, 0.16), transparent 48%),
+        radial-gradient(ellipse at 90% 100%, rgba(200, 205, 213, 0.05), transparent 42%);
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      transition: transform 0.07s ease, background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* ---------- Home Layout: wrap / board / hist / dock ---------- */
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px calc(104px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+    }
+
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .skull-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--mat-hi);
+      border: 1.5px solid var(--sun);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-family: var(--font-d);
+      font-size: clamp(1rem, 3.8vw, 1.28rem);
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      margin: 0;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+
+    .brand h1 span {
+      color: var(--sun);
+    }
+
+    .brand .meta {
+      font-size: 0.76rem;
+      color: var(--ink-dim);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .head-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hi);
+      border-color: var(--line-hi);
+    }
+
+    .icon-btn.on {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    /* Empty / First visit */
+    .empty {
+      min-height: calc(100vh - 180px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 18px;
+      padding: 20px 10px;
+    }
+
+    .empty-skull {
+      width: 82px;
+      height: 82px;
+      border-radius: 22px;
+      background: var(--surface);
+      border: 2px solid var(--sun);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 38px rgba(217, 38, 46, 0.25);
+    }
+
+    .empty-title {
+      font-family: var(--font-d);
+      font-size: clamp(1.5rem, 6vw, 2.3rem);
+      line-height: 1.1;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .empty-title span {
+      color: var(--sun);
+    }
+
+    .cta-big {
+      font-family: var(--font-d);
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+      padding: 15px 30px;
+      min-height: 54px;
+      border-radius: 14px;
+      background: var(--sun);
+      color: var(--sun-ink);
+      box-shadow: 0 8px 24px rgba(217, 38, 46, 0.35);
+    }
+
+    .cta-big:hover {
+      background: var(--sun-hi);
+    }
+
+    /* Winner strip */
+    .win-banner {
+      background: linear-gradient(120deg, rgba(232, 188, 74, 0.16), rgba(217, 38, 46, 0.14));
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .win-banner strong {
+      font-family: var(--font-d);
+      font-size: 1rem;
+      color: var(--gold);
+      letter-spacing: 0.03em;
+      display: block;
+    }
+
+    .win-banner span {
+      font-size: 0.82rem;
+      color: var(--ink);
+    }
+
+    /* Board */
+    .board {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .row {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: grid;
+      grid-template-columns: 32px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .row:hover {
+      background: var(--surface-hi);
+      border-color: var(--line-hi);
+    }
+
+    .row.lead {
+      border-color: var(--sun-line);
+      background: linear-gradient(120deg, rgba(217, 38, 46, 0.12), var(--surface) 60%);
+    }
+
+    .row.won {
+      border-color: var(--gold);
+      background: linear-gradient(120deg, rgba(232, 188, 74, 0.14), var(--surface) 60%);
+    }
+
+    .row .bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      background: var(--sun);
+      transition: width 0.25s ease;
+    }
+
+    .row.won .bar {
+      background: var(--gold);
+    }
+
+    .pos {
+      font-family: var(--font-d);
+      font-size: 0.92rem;
+      color: var(--ink-dim);
+      text-align: center;
+    }
+
+    .row.lead .pos {
+      color: var(--sun);
+    }
+
+    .row.won .pos {
+      color: var(--gold);
+    }
+
+    .who {
+      min-width: 0;
+    }
+
+    .who .nm {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lead-pill {
+      font-family: var(--font-d);
+      font-size: 0.56rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--sun);
+      color: var(--sun-ink);
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .row.won .lead-pill {
+      background: var(--gold);
+      color: #0B0B0D;
+    }
+
+    .who .sub {
+      font-size: 0.74rem;
+      color: var(--ink-dim);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .who .sub .draft-pt {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .who .sub .mtm-pt {
+      color: var(--bust);
+      font-weight: 700;
+    }
+
+    .pts {
+      text-align: right;
+      font-family: var(--font-d);
+      font-size: 1.7rem;
+      line-height: 1;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .row.won .pts {
+      color: var(--gold);
+    }
+
+    .pts small {
+      display: block;
+      font-family: var(--font-b);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--ink-faint);
+      margin-top: 3px;
+    }
+
+    /* History table */
+    .sec-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-d);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      color: var(--ink-dim);
+      margin: 18px 2px 8px;
+    }
+
+    .sec-label span {
+      font-family: var(--font-b);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0;
+      color: var(--ink-faint);
+    }
+
+    .hist {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .hist table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 360px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hist th, .hist td {
+      padding: 9px 8px;
+      text-align: center;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.88rem;
+    }
+
+    .hist th {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--ink-dim);
+      background: var(--mat-hi);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hist th:first-child, .hist td:first-child {
+      text-align: left;
+      padding-left: 12px;
+      position: sticky;
+      left: 0;
+      background: inherit;
+    }
+
+    .hist tr:nth-child(even) td:first-child {
+      background: #18181D;
+    }
+
+    .hist tr:nth-child(odd) td:first-child {
+      background: var(--surface);
+    }
+
+    .hist tr.tot td {
+      font-family: var(--font-d);
+      font-size: 0.94rem;
+      background: var(--mat-hi);
+      border-bottom: 0;
+    }
+
+    .hist tr.tot td:first-child {
+      background: var(--mat-hi);
+    }
+
+    .r-del {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-dim);
+      padding: 3px 6px;
+      border-radius: 6px;
+    }
+
+    .r-del:hover {
+      background: var(--sun-soft);
+      color: var(--bust);
+    }
+
+    .h-cell {
+      width: 100%;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 5px;
+      border-radius: 7px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .h-cell:hover {
+      background: var(--surface-hi);
+    }
+
+    .h-cell.is-bust {
+      color: var(--bust);
+    }
+
+    .h-cell.is-f7 {
+      color: var(--gold);
+    }
+
+    .tags {
+      display: flex;
+      gap: 3px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 1px 4px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .tag.f7 { background: var(--gold-soft); color: var(--gold); }
+    .tag.bust { background: var(--sun-soft); color: var(--bust); }
+    .tag.mtm { background: var(--sun); color: #fff; }
+
+    .hist-empty {
+      padding: 18px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--ink-faint);
+    }
+
+    /* Bottom dock */
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, rgba(11, 11, 13, 0.98) 60%, rgba(11, 11, 13, 0));
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .dock-btn {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 652px;
+      min-height: 56px;
+      border-radius: 15px;
+      background: var(--sun);
+      color: var(--sun-ink);
+      font-family: var(--font-d);
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(217, 38, 46, 0.42);
+    }
+
+    .dock-btn:hover {
+      background: var(--sun-hi);
+    }
+
+    /* ---------- Full-screen Round Mat ---------- */
+    .mat {
+      position: fixed;
+      inset: 0;
+      background: var(--mat);
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+    }
+
+    .mat.open {
+      display: flex;
+    }
+
+    .mat-inner {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px 6px;
+      background: var(--mat-deep);
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .mat-top .m-title {
+      font-family: var(--font-d);
+      font-size: 0.88rem;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+
+    .mat-top .m-title span {
+      color: var(--sun);
+    }
+
+    .mat-close {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background: var(--mat-hi);
+      border: 1px solid var(--line);
+      color: var(--ink-dim);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .mat-close:hover {
+      color: var(--ink);
+    }
+
+    /* Player Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--mat-deep);
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--mat-hi);
+      border: 1.5px solid var(--line);
+      color: var(--ink-dim);
+      font-weight: 700;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .tab .t-pts {
+      font-family: var(--font-d);
+      font-size: 0.74rem;
+      color: var(--ink-faint);
+    }
+
+    .tab.done {
+      border-color: rgba(232, 188, 74, 0.4);
+      color: var(--ink);
+    }
+
+    .tab.done .t-pts {
+      color: var(--gold);
+    }
+
+    .tab.bust .t-pts {
+      color: var(--bust);
+    }
+
+    .tab.active {
+      background: var(--sun);
+      border-color: var(--sun-hi);
+      color: #fff;
+    }
+
+    .tab.active .t-pts {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Scrollable Mat Body */
+    .mat-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    /* Readout */
+    .now-box {
+      background: var(--mat-deep);
+      border: 1.5px solid var(--line-hi);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .now-box.is-f7 {
+      border-color: var(--gold);
+      background: linear-gradient(120deg, rgba(232, 188, 74, 0.12), var(--mat-deep));
+    }
+
+    .now-box.is-bust {
+      border-color: var(--sun);
+      background: linear-gradient(120deg, rgba(217, 38, 46, 0.18), var(--mat-deep));
+    }
+
+    .now-left {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .now-name {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .steps {
+      font-size: 0.78rem;
+      color: var(--ink-dim);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .steps .pill {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .steps .pill.f7 { background: var(--gold-soft); color: var(--gold); }
+    .steps .pill.mtm { background: var(--sun); color: #fff; }
+    .steps .pill.bust { background: var(--sun-soft); color: var(--bust); }
+
+    .pips {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .pip {
+      width: 14px;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--mat-hi);
+      border: 1px solid var(--line-hi);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pip.on {
+      background: var(--card);
+      border-color: #fff;
+    }
+
+    .pip.f7 {
+      background: var(--gold);
+      border-color: #FFE08A;
+    }
+
+    .now-n {
+      font-family: var(--font-d);
+      font-size: clamp(2.1rem, 9vw, 3rem);
+      line-height: 0.9;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .now-box.is-f7 .now-n {
+      color: var(--gold);
+    }
+
+    .now-box.is-bust .now-n {
+      color: var(--bust);
+    }
+
+    /* 7-column number cards grid (0-12) */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 7px;
+    }
+
+    @media (max-width: 410px) {
+      .cards {
+        gap: 5px;
+      }
+    }
+
+    .card-k {
+      min-height: 54px;
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--card-ink);
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-d);
+      font-size: clamp(1.08rem, 4.2vw, 1.38rem);
+      line-height: 1;
+      opacity: 0.28;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .card-k small {
+      font-family: var(--font-b);
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--card-muted);
+      margin-top: 2px;
+    }
+
+    .card-k.on {
+      opacity: 1;
+      background: var(--card);
+      color: var(--card-ink);
+      border-color: var(--sun);
+      box-shadow: 0 0 0 2px rgba(217, 38, 46, 0.35), 0 4px 12px rgba(0, 0, 0, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .card-k:hover:not(.on) {
+      opacity: 0.58;
+    }
+
+    /* 6-column chips grid (+2..+10, ×2) */
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      transition: opacity 0.16s ease;
+    }
+
+    .chips.mtm-off {
+      opacity: 0.35;
+    }
+
+    .chip {
+      min-height: 46px;
+      border-radius: 10px;
+      background: var(--mat-hi);
+      border: 1.5px solid var(--line-hi);
+      color: var(--ink);
+      font-family: var(--font-d);
+      font-size: clamp(0.88rem, 3.3vw, 1.04rem);
+    }
+
+    .chip.x2 {
+      border-color: rgba(232, 188, 74, 0.5);
+      color: var(--gold);
+    }
+
+    .chip.on {
+      background: var(--sun);
+      border-color: var(--sun-hi);
+      color: #fff;
+    }
+
+    .chip.x2.on {
+      background: var(--gold);
+      border-color: #FFE08A;
+      color: #0B0B0D;
+    }
+
+    .chips.mtm-off .chip.on {
+      text-decoration: line-through;
+      text-decoration-thickness: 2.5px;
+    }
+
+    /* Acts row: Estourou / MTM / Limpar */
+    .acts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .act {
+      min-height: 44px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: var(--mat-hi);
+      border: 1.5px solid var(--line-hi);
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .act.bust.on {
+      background: var(--sun);
+      border-color: #FF6B72;
+      color: #fff;
+    }
+
+    .act.mtm.on {
+      background: #420F12;
+      border-color: var(--sun-hi);
+      color: #FFD6D8;
+      box-shadow: 0 0 14px rgba(217, 38, 46, 0.35);
+    }
+
+    /* Mat footer: ← | Próximo: <Nome> / Somar rodada X */
+    .mat-foot {
+      display: grid;
+      grid-template-columns: 60px 1fr;
+      gap: 8px;
+      padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+      background: var(--mat-deep);
+      border-top: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .foot-prev {
+      min-height: 52px;
+      border-radius: 12px;
+      background: var(--mat-hi);
+      border: 1.5px solid var(--line-hi);
+      color: var(--ink);
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .foot-next {
+      min-height: 52px;
+      border-radius: 12px;
+      background: var(--sun);
+      color: var(--sun-ink);
+      font-family: var(--font-d);
+      font-size: 0.94rem;
+      letter-spacing: 0.03em;
+      padding: 0 14px;
+    }
+
+    .foot-next:hover {
+      background: var(--sun-hi);
+    }
+
+    .foot-next.finish {
+      background: var(--gold);
+      color: #0B0B0D;
+    }
+
+    /* ---------- Setup Sheet ---------- */
+    .sheet-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 7, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 120;
+    }
+
+    .sheet-bg.open {
+      display: flex;
+    }
+
+    @media (min-width: 600px) {
+      .sheet-bg {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      background: var(--surface);
+      border: 1px solid var(--line-hi);
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 600px) {
+      .sheet {
+        border-radius: 16px;
+      }
+    }
+
+    .sheet-h {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--mat-hi);
+    }
+
+    .sheet-h h2 {
+      font-family: var(--font-d);
+      font-size: 1rem;
+      font-weight: 400;
+      margin: 0;
+      letter-spacing: 0.03em;
+    }
+
+    .sheet-b {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lbl {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .inp {
+      width: 100%;
+      background: var(--mat-deep);
+      border: 1.5px solid var(--line-hi);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.96rem;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .inp:focus {
+      border-color: var(--sun);
+    }
+
+    .presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .preset {
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: var(--mat-hi);
+      border: 1px solid var(--line);
+      font-family: var(--font-d);
+      font-size: 0.78rem;
+      color: var(--ink-dim);
+    }
+
+    .preset.on {
+      background: var(--sun);
+      border-color: var(--sun-hi);
+      color: #fff;
+    }
+
+    .p-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .p-row {
+      display: grid;
+      grid-template-columns: 1fr 40px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .p-rm {
+      height: 42px;
+      border-radius: 10px;
+      background: var(--mat-hi);
+      border: 1px solid var(--line);
+      color: var(--bust);
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .sheet-f {
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      background: var(--mat-hi);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: #1E1E26;
+      border: 1px solid var(--sun-line);
+      color: var(--ink);
+      padding: 9px 13px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 200;
+      max-width: calc(100vw - 24px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast .undo {
+      font-family: var(--font-d);
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--sun);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div class="brand">
+        <div class="skull-dot" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5C7.8 2.5 4.5 5.6 4.5 9.6C4.5 12.1 5.8 14.3 7.8 15.6V18.5C7.8 19.3 8.5 20 9.3 20H14.7C15.5 20 16.2 19.3 16.2 18.5V15.6C18.2 14.3 19.5 12.1 19.5 9.6C19.5 5.6 16.2 2.5 12 2.5Z" stroke="#F4F1EA" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="9.2" cy="10.2" r="1.6" fill="#D9262E"/>
+            <circle cx="14.8" cy="10.2" r="1.6" fill="#D9262E"/>
+            <path d="M10.5 15.8V19.6M13.5 15.8V19.6" stroke="#F4F1EA" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <h1>FLIP7 <span>LIQUID DEATH</span></h1>
+          <div class="meta" id="headMeta">Rumo aos 200</div>
+        </div>
+      </div>
+      <div class="head-btns">
+        <button class="icon-btn" id="wakeBtn" type="button" title="Manter tela acesa">Tela</button>
+        <button class="icon-btn" id="setupBtn" type="button" style="display:none;">Mesa</button>
+      </div>
+    </header>
+
+    <main id="home"></main>
+  </div>
+
+  <div class="dock" id="dock" style="display:none;">
+    <button class="dock-btn" id="dockBtn" type="button">Pontuar rodada 1</button>
+  </div>
+
+  <!-- Full-screen Round Mat -->
+  <section class="mat" id="mat" aria-label="Tapete de pontuação">
+    <div class="mat-inner">
+      <div class="mat-top">
+        <div class="m-title" id="matTitle">RODADA <span>1</span></div>
+        <button class="mat-close" id="matCloseBtn" type="button">Fechar</button>
+      </div>
+      <div class="tabs" id="matTabs"></div>
+      <div class="mat-body">
+        <div class="now-box" id="nowBox">
+          <div class="now-left">
+            <div class="now-name" id="nowName">—</div>
+            <div class="steps" id="matSteps"></div>
+            <div class="pips" id="matPips"></div>
+          </div>
+          <div class="now-n" id="nowN">0</div>
+        </div>
+
+        <div class="cards" id="matCards"></div>
+        <div class="chips" id="matChips"></div>
+
+        <div class="acts">
+          <button class="act bust" id="actBust" type="button">Estourou</button>
+          <button class="act mtm" id="actMtm" type="button">⚡ MTM</button>
+          <button class="act" id="actClear" type="button">Limpar</button>
+        </div>
+      </div>
+      <div class="mat-foot">
+        <button class="foot-prev" id="footPrev" type="button" aria-label="Anterior">←</button>
+        <button class="foot-next" id="footNext" type="button">Próximo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Setup Sheet -->
+  <div class="sheet-bg" id="setupBg" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-h">
+        <h2 id="sheetTitle">Nova partida</h2>
+        <button class="mat-close" id="sheetClose" type="button">×</button>
+      </div>
+      <div class="sheet-b">
+        <div>
+          <label class="lbl" for="targetInp">Meta de pontos</label>
+          <input class="inp" id="targetInp" type="number" min="20" max="2000" step="10" value="200" />
+          <div class="presets" id="presets">
+            <button class="preset" type="button" data-t="100">100</button>
+            <button class="preset" type="button" data-t="150">150</button>
+            <button class="preset on" type="button" data-t="200">200</button>
+            <button class="preset" type="button" data-t="250">250</button>
+            <button class="preset" type="button" data-t="300">300</button>
+          </div>
+        </div>
+        <div>
+          <label class="lbl">Jogadores</label>
+          <div class="p-list" id="pList"></div>
+          <button class="icon-btn" id="addPBtn" type="button" style="margin-top:8px;">+ Jogador</button>
+        </div>
+      </div>
+      <div class="sheet-f">
+        <button class="icon-btn" id="resetBtn" type="button" style="color:var(--bust); display:none;">Nova partida</button>
+        <button class="dock-btn" id="saveSetupBtn" type="button" style="min-height:44px; font-size:0.86rem; max-width:190px; margin-left:auto;">Começar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Undo Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button class="undo" id="undoBtn" type="button" style="display:none;">Desfazer</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const KEY = 'flip7ld.v1';
+      const MODS = [2, 4, 6, 8, 10];
+      const COPIES = { 0: 1, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, 11: 11, 12: 12 };
+
+      function emptyHand() {
+        return { nums: [], mods: [], x2: false, bust: false, mtm: false };
+      }
+
+      function clone(x) {
+        return JSON.parse(JSON.stringify(x));
+      }
+
+      function freshState() {
+        return {
+          v: 1,
+          started: false,
+          target: 200,
+          players: [],
+          rounds: [],
+          draft: [],
+          matOpen: false,
+          editRound: null, // null = current draft round, integer = editing committed round
+          cur: 0
+        };
+      }
+
+      let S = freshState();
+      let undoSnap = null;
+      let toastTimer = null;
+      let wakeLock = null;
+      let sheetMode = 'new';
+      let tmpPlayers = [];
+
+      function save() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(S));
+        } catch (e) {}
+      }
+
+      function normHand(h) {
+        const o = emptyHand();
+        if (!h || typeof h !== 'object') return o;
+        o.nums = Array.isArray(h.nums) ? [...new Set(h.nums.map(Number).filter(n => n >= 0 && n <= 12))].sort((a, b) => a - b) : [];
+        o.mods = Array.isArray(h.mods) ? [...new Set(h.mods.map(Number).filter(m => MODS.includes(m)))].sort((a, b) => a - b) : [];
+        o.x2 = Boolean(h.x2);
+        o.bust = Boolean(h.bust);
+        o.mtm = Boolean(h.mtm);
+        return o;
+      }
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          if (!raw) return null;
+          const p = JSON.parse(raw);
+          if (!p || !Array.isArray(p.players)) return null;
+          const st = freshState();
+          st.started = Boolean(p.started && p.players.length >= 2);
+          st.target = Math.max(20, Math.min(2000, Number(p.target) || 200));
+          st.players = p.players.slice(0, 16).map((name, i) => String(name || 'Jogador ' + (i + 1)).trim().slice(0, 26));
+          st.rounds = (p.rounds || []).map(r => st.players.map((_, i) => normHand(r && r[i])));
+          st.draft = st.players.map((_, i) => normHand(p.draft && p.draft[i]));
+          st.matOpen = Boolean(p.matOpen && st.started);
+          st.editRound = (Number.isInteger(p.editRound) && st.rounds[p.editRound]) ? p.editRound : null;
+          st.cur = Math.max(0, Math.min(st.players.length - 1, Number(p.cur) || 0));
+          return st;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function calc(h) {
+        if (!h || h.bust) {
+          return { total: 0, sum: 0, afterX2: 0, modSum: 0, f7: false, bust: Boolean(h && h.bust), mtm: Boolean(h && h.mtm), appliedX2: false, appliedMods: [] };
+        }
+        const sum = h.nums.reduce((a, b) => a + b, 0);
+        const f7 = h.nums.length >= 7;
+        const appliedX2 = Boolean(h.x2 && !h.mtm);
+        const afterX2 = appliedX2 ? sum * 2 : sum;
+        const appliedMods = h.mtm ? [] : h.mods;
+        const modSum = appliedMods.reduce((a, b) => a + b, 0);
+        const total = afterX2 + modSum + (f7 ? 15 : 0);
+        return { total, sum, afterX2, modSum, f7, bust: false, mtm: Boolean(h.mtm), appliedX2, appliedMods };
+      }
+
+      function handTouched(h) {
+        return Boolean(h && (h.bust || h.nums.length > 0 || h.mods.length > 0 || h.x2 || h.mtm));
+      }
+
+      function totals() {
+        return S.players.map((name, i) => {
+          let total = 0, f7 = 0, bust = 0, mtm = 0;
+          S.rounds.forEach(r => {
+            const c = calc(r[i]);
+            total += c.total;
+            if (c.f7) f7++;
+            if (c.bust) bust++;
+            if (c.mtm) mtm++;
+          });
+          return { i, name, total, f7, bust, mtm };
+        });
+      }
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function toast(msg, snap) {
+        const t = document.getElementById('toast');
+        document.getElementById('toastMsg').textContent = msg;
+        const u = document.getElementById('undoBtn');
+        if (snap) {
+          undoSnap = snap;
+          u.style.display = 'inline-block';
+        } else {
+          undoSnap = null;
+          u.style.display = 'none';
+        }
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), snap ? 5000 : 2500);
+      }
+
+      document.getElementById('undoBtn').addEventListener('click', () => {
+        if (!undoSnap) return;
+        S = clone(undoSnap);
+        undoSnap = null;
+        save();
+        render();
+        document.getElementById('toast').classList.remove('show');
+        toast('Desfeito.');
+      });
+
+      // Wake Lock
+      document.getElementById('wakeBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('wakeBtn');
+        if (!('wakeLock' in navigator)) {
+          toast('Tela acesa não suportada.');
+          return;
+        }
+        try {
+          if (wakeLock) {
+            await wakeLock.release();
+            wakeLock = null;
+            btn.classList.remove('on');
+            btn.textContent = 'Tela';
+          } else {
+            wakeLock = await navigator.wakeLock.request('screen');
+            btn.classList.add('on');
+            btn.textContent = 'Acesa';
+            wakeLock.addEventListener('release', () => {
+              wakeLock = null;
+              btn.classList.remove('on');
+              btn.textContent = 'Tela';
+            });
+          }
+        } catch (e) {
+          toast('Não foi possível manter a tela acesa.');
+        }
+      });
+
+      // Active round array reference (draft or committed edit)
+      function activeHands() {
+        return S.editRound !== null && S.rounds[S.editRound] ? S.rounds[S.editRound] : S.draft;
+      }
+
+      // Render Home
+      function render() {
+        const home = document.getElementById('home');
+        const dock = document.getElementById('dock');
+        const setupBtn = document.getElementById('setupBtn');
+        const headMeta = document.getElementById('headMeta');
+
+        if (!S.started) {
+          setupBtn.style.display = 'none';
+          dock.style.display = 'none';
+          headMeta.textContent = 'Placar';
+          home.innerHTML = `
+            <div class="empty">
+              <div class="empty-skull" aria-hidden="true">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2.5C7.8 2.5 4.5 5.6 4.5 9.6C4.5 12.1 5.8 14.3 7.8 15.6V18.5C7.8 19.3 8.5 20 9.3 20H14.7C15.5 20 16.2 19.3 16.2 18.5V15.6C18.2 14.3 19.5 12.1 19.5 9.6C19.5 5.6 16.2 2.5 12 2.5Z" stroke="#F4F1EA" stroke-width="1.7" stroke-linejoin="round"/>
+                  <circle cx="9.2" cy="10.2" r="1.6" fill="#D9262E"/>
+                  <circle cx="14.8" cy="10.2" r="1.6" fill="#D9262E"/>
+                  <path d="M10.5 15.8V19.6M13.5 15.8V19.6" stroke="#F4F1EA" stroke-width="1.4"/>
+                  <path d="M12 11.7L11 13.5H13L12 11.7Z" fill="#F4F1EA"/>
+                </svg>
+              </div>
+              <h2 class="empty-title">FLIP7 <span>LIQUID DEATH</span></h2>
+              <button class="cta-big" id="newBtn" type="button">Nova partida</button>
+            </div>
+          `;
+          document.getElementById('newBtn').addEventListener('click', () => openSetup('new'));
+          closeMatUI();
+          return;
+        }
+
+        setupBtn.style.display = 'inline-flex';
+        dock.style.display = 'flex';
+        headMeta.textContent = `Rumo aos ${S.target} · Rodada ${S.rounds.length + 1}`;
+
+        const stats = totals();
+        const ranked = [...stats].sort((a, b) => b.total - a.total || b.f7 - a.f7 || a.bust - b.bust);
+        const winner = ranked[0] && ranked[0].total >= S.target ? ranked[0] : null;
+        const draftCount = S.draft.filter(handTouched).length;
+
+        let html = '';
+
+        if (winner) {
+          html += `
+            <div class="win-banner">
+              <div>
+                <strong>☠ ${esc(winner.name)} venceu!</strong>
+                <span>${winner.total} pts · Meta ${S.target}</span>
+              </div>
+              <button class="icon-btn" id="winNewBtn" type="button">Nova partida</button>
+            </div>
+          `;
+        }
+
+        html += `<section class="board">`;
+        ranked.forEach((p, idx) => {
+          const pct = Math.max(0, Math.min(100, Math.round((p.total / S.target) * 100)));
+          const left = Math.max(0, S.target - p.total);
+          const d = S.draft[p.i] || emptyHand();
+          const dc = calc(d);
+          const isWin = winner && winner.i === p.i;
+          const isLead = !winner && idx === 0 && p.total > 0;
+
+          const subBits = [];
+          if (p.f7 > 0) subBits.push(`F7: ${p.f7}`);
+          if (p.bust > 0) subBits.push(`Est: ${p.bust}`);
+          if (p.mtm > 0) subBits.push(`<span class="mtm-pt">MTM: ${p.mtm}</span>`);
+          if (handTouched(d)) {
+            subBits.push(`<span class="draft-pt">${dc.bust ? 'R' + (S.rounds.length + 1) + ': EST' : 'R' + (S.rounds.length + 1) + ': +' + dc.total}</span>`);
+          }
+
+          html += `
+            <button class="row ${isWin ? 'won' : isLead ? 'lead' : ''}" type="button" data-open-p="${p.i}">
+              <div class="pos">${idx + 1}º</div>
+              <div class="who">
+                <div class="nm">
+                  <span>${esc(p.name)}</span>
+                  ${isWin ? '<span class="lead-pill">VENCEU</span>' : isLead ? '<span class="lead-pill">LÍDER</span>' : ''}
+                </div>
+                <div class="sub">${subBits.length ? subBits.join(' · ') : 'Sem extras ainda'}</div>
+              </div>
+              <div class="pts">
+                ${p.total}
+                <small>${p.total >= S.target ? 'META' : 'falta ' + left}</small>
+              </div>
+              <div class="bar" style="width:${pct}%"></div>
+            </button>
+          `;
+        });
+        html += `</section>`;
+
+        // History table
+        html += `<div class="sec-label">HISTÓRICO <span>Toque no número para editar</span></div>`;
+        html += `<div class="hist">`;
+        if (S.rounds.length === 0) {
+          html += `<div class="hist-empty">Nenhuma rodada fechada ainda.</div>`;
+        } else {
+          html += `<table><thead><tr><th>Rod.</th>${S.players.map(n => `<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>`;
+          S.rounds.forEach((r, rIdx) => {
+            html += `<tr><td><button class="r-del" type="button" data-del-r="${rIdx}" title="Excluir rodada">#${rIdx + 1} ×</button></td>`;
+            S.players.forEach((_, pIdx) => {
+              const c = calc(r[pIdx]);
+              const tags = [];
+              if (c.f7) tags.push('<span class="tag f7">F7</span>');
+              if (c.bust) tags.push('<span class="tag bust">EST</span>');
+              if (c.mtm) tags.push('<span class="tag mtm">MTM</span>');
+              html += `
+                <td>
+                  <button class="h-cell ${c.bust ? 'is-bust' : c.f7 ? 'is-f7' : ''}" type="button" data-edit-r="${rIdx}" data-edit-p="${pIdx}">
+                    <span>${c.bust ? '0' : c.total}</span>
+                    ${tags.length ? `<span class="tags">${tags.join('')}</span>` : ''}
+                  </button>
+                </td>
+              `;
+            });
+            html += `</tr>`;
+          });
+          html += `<tr class="tot"><td>TOTAL</td>${stats.map(s => `<td>${s.total}</td>`).join('')}</tr></tbody></table>`;
+        }
+        html += `</div>`;
+
+        home.innerHTML = html;
+
+        // Dock button text
+        const dockBtn = document.getElementById('dockBtn');
+        const nextR = S.rounds.length + 1;
+        dockBtn.textContent = draftCount > 0 ? `Continuar rodada ${nextR} (${draftCount}/${S.players.length})` : `Pontuar rodada ${nextR}`;
+
+        // Bindings
+        home.querySelectorAll('[data-open-p]').forEach(el => {
+          el.addEventListener('click', () => openMat(Number(el.getAttribute('data-open-p')), null));
+        });
+        home.querySelectorAll('[data-edit-r]').forEach(el => {
+          el.addEventListener('click', () => openMat(Number(el.getAttribute('data-edit-p')), Number(el.getAttribute('data-edit-r'))));
+        });
+        home.querySelectorAll('[data-del-r]').forEach(el => {
+          el.addEventListener('click', () => deleteRound(Number(el.getAttribute('data-del-r'))));
+        });
+        const winNew = document.getElementById('winNewBtn');
+        if (winNew) winNew.addEventListener('click', () => openSetup('new'));
+
+        if (S.matOpen) {
+          document.getElementById('mat').classList.add('open');
+          renderMat();
+        } else {
+          closeMatUI();
+        }
+      }
+
+      document.getElementById('dockBtn').addEventListener('click', () => {
+        const firstEmpty = S.draft.findIndex(h => !handTouched(h));
+        openMat(firstEmpty >= 0 ? firstEmpty : 0, null);
+      });
+
+      function deleteRound(rIdx) {
+        const snap = clone(S);
+        S.rounds.splice(rIdx, 1);
+        save();
+        render();
+        toast(`Rodada ${rIdx + 1} removida.`, snap);
+      }
+
+      // Mat UI
+      function openMat(playerIdx, roundIdx) {
+        S.cur = Math.max(0, Math.min(S.players.length - 1, playerIdx));
+        S.editRound = roundIdx;
+        S.matOpen = true;
+        save();
+        document.getElementById('mat').classList.add('open');
+        renderMat();
+      }
+
+      function closeMatUI() {
+        document.getElementById('mat').classList.remove('open');
+      }
+
+      function closeMat() {
+        S.matOpen = false;
+        S.editRound = null;
+        save();
+        closeMatUI();
+        render();
+      }
+
+      document.getElementById('matCloseBtn').addEventListener('click', closeMat);
+
+      function renderMat() {
+        const hands = activeHands();
+        const isEdit = S.editRound !== null;
+        const roundLabel = isEdit ? S.editRound + 1 : S.rounds.length + 1;
+        document.getElementById('matTitle').innerHTML = isEdit
+          ? `EDITAR RODADA <span>${roundLabel}</span>`
+          : `RODADA <span>${roundLabel}</span>`;
+
+        // Tabs
+        const tabsEl = document.getElementById('matTabs');
+        tabsEl.innerHTML = S.players.map((name, i) => {
+          const h = hands[i] || emptyHand();
+          const c = calc(h);
+          const touched = handTouched(h);
+          const cls = ['tab'];
+          if (i === S.cur) cls.push('active');
+          else if (c.bust) cls.push('bust');
+          else if (touched) cls.push('done');
+          return `<button class="${cls.join(' ')}" type="button" data-tab="${i}"><span>${esc(name)}</span><span class="t-pts">${c.bust ? 'EST' : touched ? c.total : '·'}</span></button>`;
+        }).join('');
+        tabsEl.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            S.cur = Number(btn.getAttribute('data-tab'));
+            save();
+            renderMat();
+          });
+        });
+        const activeTab = tabsEl.querySelector('.tab.active');
+        if (activeTab && activeTab.scrollIntoView) {
+          activeTab.scrollIntoView({ inline: 'center', block: 'nearest' });
+        }
+
+        // Current player hand
+        const h = hands[S.cur] || (hands[S.cur] = emptyHand());
+        const c = calc(h);
+
+        const nowBox = document.getElementById('nowBox');
+        nowBox.classList.toggle('is-f7', c.f7 && !c.bust);
+        nowBox.classList.toggle('is-bust', c.bust);
+        document.getElementById('nowName').textContent = S.players[S.cur];
+        document.getElementById('nowN').textContent = c.bust ? '0' : String(c.total);
+
+        // Steps breadcrumb
+        const stepParts = [];
+        if (c.bust) {
+          stepParts.push('<span class="pill bust">ESTOUROU</span>');
+        } else {
+          if (h.nums.length > 0) stepParts.push(h.nums.join(' + '));
+          if (h.x2) stepParts.push(h.mtm ? `<span style="text-decoration:line-through;opacity:.5;">×2</span>` : '×2');
+          if (h.mods.length > 0) {
+            const mStr = h.mods.map(m => '+' + m).join(' ');
+            stepParts.push(h.mtm ? `<span style="text-decoration:line-through;opacity:.5;">${mStr}</span>` : mStr);
+          }
+          if (c.f7) stepParts.push('<span class="pill f7">+15 F7</span>');
+          if (!h.nums.length && !h.x2 && !h.mods.length) stepParts.push('Selecione as cartas usadas');
+        }
+        if (h.mtm) stepParts.push('<span class="pill mtm">MTM</span>');
+        document.getElementById('matSteps').innerHTML = stepParts.join(' ');
+
+        // 7 pips
+        const nCount = h.nums.length;
+        document.getElementById('matPips').innerHTML = Array.from({ length: 7 }, (_, i) => {
+          const cls = c.f7 ? 'pip f7' : i < nCount ? 'pip on' : 'pip';
+          return `<span class="${cls}"></span>`;
+        }).join('');
+
+        // 7-col number cards (0..12)
+        const cardsEl = document.getElementById('matCards');
+        let cHtml = '';
+        for (let n = 0; n <= 12; n++) {
+          const on = h.nums.includes(n);
+          cHtml += `<button class="card-k ${on ? 'on' : ''}" type="button" data-num="${n}">${n}<small>${COPIES[n]}×</small></button>`;
+        }
+        cardsEl.innerHTML = cHtml;
+        cardsEl.querySelectorAll('[data-num]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const n = Number(btn.getAttribute('data-num'));
+            h.bust = false;
+            if (h.nums.includes(n)) {
+              h.nums = h.nums.filter(x => x !== n);
+            } else {
+              if (h.nums.length >= 7) {
+                toast('Já há 7 cartas únicas (Flip 7).');
+                return;
+              }
+              h.nums = [...h.nums, n].sort((a, b) => a - b);
+              if (h.nums.length === 7) toast('FLIP 7! +15 bônus.');
+            }
+            save();
+            renderMat();
+          });
+        });
+
+        // 6-col modifier chips (+2..+10, ×2)
+        const chipsEl = document.getElementById('matChips');
+        chipsEl.classList.toggle('mtm-off', h.mtm);
+        chipsEl.innerHTML =
+          MODS.map(m => `<button class="chip ${h.mods.includes(m) ? 'on' : ''}" type="button" data-mod="${m}">+${m}</button>`).join('') +
+          `<button class="chip x2 ${h.x2 ? 'on' : ''}" type="button" data-mod="x2">×2</button>`;
+        chipsEl.querySelectorAll('[data-mod]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const k = btn.getAttribute('data-mod');
+            h.bust = false;
+            if (k === 'x2') {
+              h.x2 = !h.x2;
+            } else {
+              const m = Number(k);
+              h.mods = h.mods.includes(m) ? h.mods.filter(x => x !== m) : [...h.mods, m].sort((a, b) => a - b);
+            }
+            save();
+            renderMat();
+          });
+        });
+
+        // Actions
+        document.getElementById('actBust').classList.toggle('on', h.bust);
+        document.getElementById('actMtm').classList.toggle('on', h.mtm);
+        document.getElementById('actMtm').textContent = h.mtm ? '⚡ MTM ativo' : '⚡ MTM';
+
+        // Footer nav
+        const prevBtn = document.getElementById('footPrev');
+        prevBtn.disabled = S.cur === 0;
+        const nextBtn = document.getElementById('footNext');
+        const isLast = S.cur === S.players.length - 1;
+        if (isEdit) {
+          nextBtn.textContent = isLast ? 'Concluir edição' : `Próximo: ${S.players[S.cur + 1]}`;
+          nextBtn.classList.toggle('finish', isLast);
+        } else {
+          nextBtn.textContent = isLast ? `Somar rodada ${S.rounds.length + 1}` : `Próximo: ${S.players[S.cur + 1]}`;
+          nextBtn.classList.toggle('finish', isLast);
+        }
+      }
+
+      document.getElementById('actBust').addEventListener('click', () => {
+        const h = activeHands()[S.cur];
+        h.bust = !h.bust;
+        save();
+        renderMat();
+      });
+
+      document.getElementById('actMtm').addEventListener('click', () => {
+        const h = activeHands()[S.cur];
+        h.mtm = !h.mtm;
+        if (h.mtm) h.bust = false;
+        save();
+        renderMat();
+      });
+
+      document.getElementById('actClear').addEventListener('click', () => {
+        const hands = activeHands();
+        hands[S.cur] = emptyHand();
+        save();
+        renderMat();
+      });
+
+      document.getElementById('footPrev').addEventListener('click', () => {
+        if (S.cur > 0) {
+          S.cur--;
+          save();
+          renderMat();
+        }
+      });
+
+      document.getElementById('footNext').addEventListener('click', () => {
+        const isLast = S.cur === S.players.length - 1;
+        if (!isLast) {
+          S.cur++;
+          save();
+          renderMat();
+          return;
+        }
+        if (S.editRound !== null) {
+          S.matOpen = false;
+          const edited = S.editRound + 1;
+          S.editRound = null;
+          save();
+          closeMatUI();
+          render();
+          toast(`Rodada ${edited} atualizada.`);
+        } else {
+          const snap = clone(S);
+          S.rounds.push(S.draft.map(normHand));
+          S.draft = S.players.map(emptyHand);
+          S.matOpen = false;
+          S.cur = 0;
+          save();
+          closeMatUI();
+          render();
+          toast(`Rodada ${S.rounds.length} somada!`, snap);
+        }
+      });
+
+      // Setup Sheet
+      function openSetup(mode) {
+        sheetMode = mode;
+        document.getElementById('sheetTitle').textContent = mode === 'edit' ? 'Configurar mesa' : 'Nova partida';
+        document.getElementById('saveSetupBtn').textContent = mode === 'edit' ? 'Salvar' : 'Começar';
+        document.getElementById('resetBtn').style.display = mode === 'edit' ? 'inline-flex' : 'none';
+        document.getElementById('targetInp').value = String(mode === 'edit' ? S.target : 200);
+        syncPresets();
+        tmpPlayers = mode === 'edit' && S.players.length >= 2 ? [...S.players] : ['', '', ''];
+        renderPList();
+        document.getElementById('setupBg').classList.add('open');
+      }
+
+      function closeSetup() {
+        document.getElementById('setupBg').classList.remove('open');
+      }
+
+      function syncPresets() {
+        const v = Number(document.getElementById('targetInp').value);
+        document.querySelectorAll('#presets .preset').forEach(b => b.classList.toggle('on', Number(b.getAttribute('data-t')) === v));
+      }
+
+      function renderPList() {
+        const el = document.getElementById('pList');
+        el.innerHTML = tmpPlayers.map((name, i) => `
+          <div class="p-row">
+            <input class="inp" type="text" maxlength="26" placeholder="Jogador ${i + 1}" value="${esc(name)}" data-pi="${i}" />
+            <button class="p-rm" type="button" data-rm="${i}" ${tmpPlayers.length <= 2 ? 'disabled' : ''}>×</button>
+          </div>
+        `).join('');
+        el.querySelectorAll('[data-pi]').forEach(inp => inp.addEventListener('input', () => {
+          tmpPlayers[Number(inp.getAttribute('data-pi'))] = inp.value;
+        }));
+        el.querySelectorAll('[data-rm]').forEach(btn => btn.addEventListener('click', () => {
+          if (tmpPlayers.length <= 2) return;
+          tmpPlayers.splice(Number(btn.getAttribute('data-rm')), 1);
+          renderPList();
+        }));
+      }
+
+      document.getElementById('setupBtn').addEventListener('click', () => openSetup('edit'));
+      document.getElementById('sheetClose').addEventListener('click', closeSetup);
+      document.getElementById('setupBg').addEventListener('click', e => { if (e.target.id === 'setupBg') closeSetup(); });
+      document.getElementById('targetInp').addEventListener('input', syncPresets);
+      document.querySelectorAll('#presets .preset').forEach(b => b.addEventListener('click', () => {
+        document.getElementById('targetInp').value = b.getAttribute('data-t');
+        syncPresets();
+      }));
+      document.getElementById('addPBtn').addEventListener('click', () => {
+        if (tmpPlayers.length >= 16) return;
+        tmpPlayers.push('');
+        renderPList();
+      });
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        const snap = clone(S);
+        S = freshState();
+        save();
+        closeSetup();
+        render();
+        toast('Partida resetada.', snap);
+      });
+
+      document.getElementById('saveSetupBtn').addEventListener('click', () => {
+        const target = Math.max(20, Math.min(2000, Number(document.getElementById('targetInp').value) || 200));
+        const names = tmpPlayers.map((n, i) => n.trim() || `Jogador ${i + 1}`);
+        if (names.length < 2) { toast('Adicione ao menos 2 jogadores.'); return; }
+
+        if (sheetMode === 'edit') {
+          S.target = target;
+          const oldLen = S.players.length;
+          S.players = names;
+          if (names.length > oldLen) {
+            S.rounds.forEach(r => { while (r.length < names.length) r.push(emptyHand()); });
+            while (S.draft.length < names.length) S.draft.push(emptyHand());
+          } else if (names.length < oldLen) {
+            S.rounds.forEach(r => { r.length = names.length; });
+            S.draft.length = names.length;
+            if (S.cur >= names.length) S.cur = names.length - 1;
+          }
+          save();
+          closeSetup();
+          render();
+          toast('Mesa atualizada.');
+        } else {
+          const snap = S.started ? clone(S) : null;
+          S = freshState();
+          S.started = true;
+          S.target = target;
+          S.players = names;
+          S.draft = names.map(emptyHand);
+          save();
+          closeSetup();
+          render();
+          toast('Partida iniciada!', snap);
+        }
+      });
+
+      // Init & Auto-restore
+      const restored = load();
+      if (restored) S = restored;
+      render();
+    })();
+  </script>
+</body>
+</html>
